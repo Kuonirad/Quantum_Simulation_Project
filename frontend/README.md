@@ -7,7 +7,7 @@ python -m pip install -e ".[web]"
 python -m uvicorn quantum_simulation.api:app --host 127.0.0.1 --port 8000
 ```
 
-In a separate terminal, use Node.js 24 and run the following from this directory.
+In a separate terminal, use Node.js 24.15 or a newer 24.x release and run the following from this directory.
 
 ```bash
 npm ci
