@@ -43,6 +43,8 @@ def simulate_wavepacket(n_steps=100, dt=0.01, *, points=32, displacement=1.0) ->
     x, y, z = np.meshgrid(axis, axis, axis, indexing="ij", sparse=True)
     psi = np.exp(-0.5 * ((x - displacement) ** 2 + y**2 + z**2)).astype(complex)
     psi /= np.sqrt(np.sum(abs(psi) ** 2) * dx**3)
+    if dt > np.finfo(float).max / (3 * (np.pi / dx) ** 2 + 3 * 8**2):
+        raise ValueError("Time step is too large for this trap grid")
     half_kick = np.exp(-0.25j * dt * (x**2 + y**2 + z**2))
     k = 2 * np.pi * np.fft.fftfreq(points, d=dx)
     kx, ky, kz = np.meshgrid(k, k, k, sparse=True, indexing="ij")

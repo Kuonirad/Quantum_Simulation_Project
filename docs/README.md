@@ -22,8 +22,9 @@ experimental accuracy.
 import numpy as np
 from quantum_simulation import simulate
 
-result = simulate(n_steps=500, dt=0.02, H0=np.diag([1, -1]),
-                  initial_state=(1, 0), omega=1.0, alpha=0.5)
+result = simulate(
+    n_steps=500, dt=0.02, H0=np.diag([1, -1]), initial_state=(1, 0), omega=1.0, alpha=0.5
+)
 print(result.states.shape, result.energies[-1])
 ```
 

@@ -10,10 +10,10 @@ def normalize_quantum_state(state):
     psi = np.asarray(state, dtype=complex)
     if not psi.ndim or not psi.size or not np.isfinite(psi).all():
         raise ValueError("Expected a nonempty array of finite amplitudes")
-    scale = np.max(np.abs(psi))
+    scale = max(np.abs(psi.real).max(), np.abs(psi.imag).max())
     if scale == 0:
         raise ValueError("Cannot normalize a zero state")
-    scaled = psi / scale
+    scaled = psi.real / scale + 1j * (psi.imag / scale)
     return scaled / np.linalg.norm(scaled)
 
 

@@ -208,3 +208,23 @@ def test_spectral_convergence(potential, energy):
     fine = ground_state(potential, 201)
     assert abs((coarse.energy - energy) / (fine.energy - energy)) == pytest.approx(4.0, rel=0.01)
     np.testing.assert_array_equal(fine.wavefunction[[0, -1]], [0.0, 0.0])
+
+
+def test_legacy_script_runs_from_outside_checkout(tmp_path):
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    script = root / "src" / "run_quantum_simulation.py"
+    subprocess.run([sys.executable, str(script), "--steps", "2"], cwd=tmp_path, check=True)
+    with np.load(tmp_path / "results" / "simulation.npz") as run:
+        assert run["states"].shape == (3, 2)
+
+
+def test_extreme_values_cannot_create_nonfinite_output():
+    with pytest.raises(ValueError):
+        simulate(1, dt=1e308, H0=H * 10, alpha=0)
+    with pytest.raises(ValueError):
+        simulate_wavepacket(1, dt=1e308)
+    for amplitude in (1e-315, 1.5e308):
+        psi = normalize_quantum_state([complex(amplitude, amplitude), 0])
+        np.testing.assert_allclose(psi, [(1 + 1j) / np.sqrt(2), 0])

@@ -67,6 +67,17 @@ def enhanced_hamiltonian(H0, t, chi=0.1, omega=1.0, alpha=0.5):
     return _two_level(H0) + _drive(real(t, "t"), real(omega, "omega"), real(alpha, "alpha"))
 
 
+def _propagator(h, dt):
+    with np.errstate(over="ignore", invalid="ignore"):
+        generator = -1j * dt * h
+        if not np.isfinite(generator).all():
+            raise ValueError("Non-finite generator. Reduce the energy or time step.")
+        u = expm(generator)
+    if not np.isfinite(u).all():
+        raise ValueError("Non-finite propagator. Reduce the energy or time step.")
+    return u
+
+
 def simulate(
     n_steps=1000, dt=0.01, *, H0=_DEFAULT_H, initial_state=(1.0, 0.0), omega=1.0, alpha=0.5
 ) -> Trajectory:
@@ -79,12 +90,12 @@ def simulate(
     times = time_grid(n_steps, dt)
     states = np.empty((times.size, 2), dtype=complex)
     states[0] = psi
-    static = expm(-1j * dt * h) if alpha == 0 or omega == 0 else None
+    static = _propagator(h, dt) if alpha == 0 or omega == 0 else None
     for i, t in enumerate(times[:-1]):
         u = static
         if u is None:
             midpoint = h + _drive(t + dt / 2, omega, alpha)
-            u = expm(-1j * dt * midpoint)
+            u = _propagator(midpoint, dt)
         states[i + 1] = u @ states[i]
 
     # Sample observables at the output times, not the propagation midpoints.
