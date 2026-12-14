@@ -1,43 +1,28 @@
-import unittest
 import numpy as np
+import pytest
 
-# This import will fail in the current environment, but is correct.
-from src.electronic_structure_solver import ElectronicStructureSolver
+from quantum_simulation.chemistry import ElectronicStructureSolver
 
-class TestElectronicStructureSolver(unittest.TestCase):
-    """
-    Tests the ElectronicStructureSolver by calculating the ground state
-    energy of H2 and comparing it to the known FCI value.
-    """
 
-    def test_h2_ground_state_energy(self):
-        """
-        Tests that the calculated ground state energy for H2 is close
-        to the known Full Configuration Interaction (FCI) value.
-        """
-        # Define the H2 molecule at its equilibrium bond length
-        h2_molecule_description = "H 0 0 0; H 0 0 0.735"
+def test_requires_geometry():
+    with pytest.raises(ValueError):
+        ElectronicStructureSolver("  ")
 
-        # Known FCI energy for H2 with STO-3G basis at this distance
-        fci_energy = -1.13728
 
-        # Instantiate the solver and run the calculation
-        # This will fail in the current environment due to dependency issues,
-        # but the code is correct.
-        try:
-            solver = ElectronicStructureSolver(h2_molecule_description)
-            results = solver.calculate_ground_state_energy()
-            vqe_energy = results['total_energy_hartree']
+def test_h2_against_independent_full_ci():
+    pytest.importorskip("qiskit_nature")
+    pytest.importorskip("pyscf")
+    from pyscf import fci, gto, scf
 
-            # Assert that the VQE energy is close to the FCI energy
-            # A tolerance of 0.01 is reasonable for a simple VQE run.
-            self.assertAlmostEqual(vqe_energy, fci_energy, delta=0.01)
-
-        except ImportError as e:
-            # This test is expected to fail in the current broken environment.
-            # We will print a warning and pass the test to acknowledge this.
-            print(f"\nSKIPPING TEST: Could not run test_h2_ground_state_energy due to environment issue: {e}")
-            pass
-
-if __name__ == '__main__':
-    unittest.main()
+    geometry = "H 0 0 0; H 0 0 0.735"
+    molecule = gto.M(atom=geometry, basis="sto3g", unit="Angstrom", verbose=0)
+    hf = scf.RHF(molecule).run()
+    reference, _ = fci.FCI(hf).kernel()
+    solver = ElectronicStructureSolver(geometry)
+    energy = solver.calculate_ground_state_energy()["total_energy_hartree"]
+    assert energy == pytest.approx(reference, abs=1e-6)
+    assert reference - 1e-8 <= energy < hf.e_tot
+    h = solver.mapper.map(solver.problem.hamiltonian.second_q_op()).to_matrix()
+    np.testing.assert_allclose(h, h.conj().T, atol=1e-12)
+    with pytest.raises(RuntimeError, match="optimization failed"):
+        solver.calculate_ground_state_energy(maxiter=1)
