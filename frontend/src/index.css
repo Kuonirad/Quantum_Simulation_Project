@@ -1,11 +1,6 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans',
-    'Droid Sans', 'Helvetica Neue', sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
-}
+:root { font-family: system-ui, sans-serif; color: #153537; background: #f0f4f3; }
+* { box-sizing: border-box; }
+body, h1, figure, dl, dd { margin: 0; }
+input, select, button { font: inherit; }
+input, select { color: inherit; }
+:focus-visible { outline: 3px solid #00a99a; outline-offset: 3px; }

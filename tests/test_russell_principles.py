@@ -1,4 +1,5 @@
 import unittest
+
 import numpy as np
 from scipy.linalg import expm
 
@@ -8,8 +9,8 @@ from src.advanced_quantum_simulation import (
     enhanced_hamiltonian,
 )
 
-class TestQuantumPhysics(unittest.TestCase):
 
+class TestQuantumPhysics(unittest.TestCase):
     def setUp(self):
         """Initialize a standard test environment."""
         # Use a non-diagonal Hamiltonian for a more robust test.
@@ -46,7 +47,9 @@ class TestQuantumPhysics(unittest.TestCase):
 
         # Time evolution for a small time step dt
         dt = 0.01
-        H_enh_t0 = enhanced_hamiltonian(self.H0, t=0, chi=self.chi, omega=self.omega, alpha=self.alpha)
+        H_enh_t0 = enhanced_hamiltonian(
+            self.H0, t=0, chi=self.chi, omega=self.omega, alpha=self.alpha
+        )
 
         # Time evolution operator U = exp(-i H dt / ħ), with ħ=1
         U = expm(-1j * H_enh_t0 * dt)
@@ -57,11 +60,6 @@ class TestQuantumPhysics(unittest.TestCase):
         norm_t = np.linalg.norm(psi_t)
         self.assertAlmostEqual(norm_t, 1.0)
 
-    # Note: As per the audit, further tests are required for a complete validation.
-    # - A regression test against a known analytical solution (e.g., Rabi flopping).
-    # - A test for energy conservation (or lack thereof in the driven case).
-    # - Validation of the LSTM model's physical constraints.
-    # These are noted as pending future work.
 
 if __name__ == "__main__":
     unittest.main()

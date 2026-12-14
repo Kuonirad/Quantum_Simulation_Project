@@ -1,0 +1,7 @@
+include Makefile requirements.txt environment.yml SECURITY.md error_mitigation.py
+recursive-include src *.py
+recursive-include backend *.py
+recursive-include docs *.md
+include frontend/README.md frontend/index.html frontend/package*.json frontend/tsconfig.json frontend/vite.config.ts
+recursive-include frontend/src *.tsx *.css
+recursive-include frontend/public *.txt

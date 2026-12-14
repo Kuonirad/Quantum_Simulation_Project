@@ -1,38 +1,27 @@
-.App {
-  text-align: center;
-}
-
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
-  }
-}
-
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
-}
-
-.App-link {
-  color: #61dafb;
-}
-
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+main { max-width: 1080px; padding: clamp(1rem, 5vw, 4rem) 5%; margin: auto; }
+.eyebrow { color: #006b64; text-transform: uppercase; font-size: .76rem; letter-spacing: .16em; font-weight: 700; }
+h1 { font: 500 clamp(2.7rem, 7vw, 4.8rem) Georgia, serif; margin-top: .65rem; letter-spacing: -.04em; }
+p { color: #456061; line-height: 1.6; max-width: 57ch; }
+.workspace { display: grid; grid-template-columns: 18rem minmax(0, 1fr); gap: 1rem; margin: 2rem 0 1.2rem; }
+article, form { background: white; border: 1px solid #d4e0dd; padding: 1.6rem; border-radius: 1rem; }
+article { display: grid; align-content: center; }
+article > p { text-align: center; margin: 2rem auto; max-width: 32ch; }
+[role=alert] { color: #a9312b; }
+fieldset { padding: 0; border: 0; margin: 0; min-width: 0; }
+legend { font-size: 1.25rem; font-weight: 650; padding: 0; }
+label { display: block; font-size: .9rem; font-weight: 550; margin-top: 1.25rem; }
+input, select, button { display: block; width: 100%; padding: .8rem; border-radius: .5rem; margin-top: .45rem; border: 1px solid #b2c8c6; background: white; }
+button { margin: 1.5rem 0; background: #006b64; color: white; font-weight: 600; border: none; cursor: pointer; }
+button:hover { background: #04544e; }
+button:disabled { opacity: .65; cursor: wait; }
+small, footer { display: block; color: #456061; font-size: .8rem; line-height: 1.7; }
+dl { display: flex; flex-wrap: wrap; gap: 1rem 12%; padding-bottom: 1.1rem; border-bottom: 1px solid #d4e0dd; }
+dt, figcaption { font-size: .85rem; color: #456061; }
+dd { font-size: clamp(1.3rem, 3vw, 1.9rem); font-variant-numeric: tabular-nums; }
+figure { margin-top: 1.4rem; }
+svg { width: 100%; margin-top: .5rem; font: 15px system-ui; fill: #456061; }
+@media (max-width: 760px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  article, form { padding: 1.15rem; }
+  svg { font-size: 18px; }
 }

@@ -1,112 +1,57 @@
-"""
-Circular buffer implementation for quantum state history management with thread safety.
-"""
+"""Bounded history of discrete snapshots for Qt clients."""
 
-import logging
 from collections import deque
-from typing import List, Optional, Tuple
+from threading import Lock
 
 import numpy as np
-from PyQt5.QtCore import QMutex, QMutexLocker, QObject, pyqtSignal
+from PyQt5.QtCore import QObject, pyqtSignal
 
-logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger(__name__)
+from quantum_simulation.validation import integer, real
 
 
 class QuantumStateBuffer(QObject):
-    """Manages quantum state history with thread-safe circular buffer implementation."""
+    """Read copies of stored samples without inventing intermediate quantum states."""
 
-    # Qt signals for state updates
-    state_updated = pyqtSignal(object)  # Emits new state
-    buffer_cleared = pyqtSignal()  # Emits when buffer is cleared
+    state_updated = pyqtSignal(object)
+    buffer_cleared = pyqtSignal()
 
-    def __init__(self, max_size: int = 1000):
-        """
-        Initialize quantum state buffer.
-
-        Args:
-            max_size: Maximum number of states to store in history
-        """
+    def __init__(self, max_size=1000):
         super().__init__()
-        self.max_size = max_size
-        self.buffer = deque(maxlen=max_size)
-        self.timestamps = deque(maxlen=max_size)
-        self._mutex = QMutex()
-        logger.info(f"Initialized quantum state buffer with max size {max_size}")
+        self.max_size = integer(max_size, "max_size")
+        self._samples = deque(maxlen=self.max_size)
+        self._lock = Lock()
 
-    def add_state(self, state: np.ndarray, timestamp: float):
-        """
-        Add quantum state to buffer in a thread-safe manner.
+    def add_state(self, state, timestamp):
+        t = real(timestamp, "timestamp")
+        a = np.array(state, dtype=complex, copy=True)
+        if not a.ndim or not a.size or not np.isfinite(a).all():
+            raise ValueError("Expected finite amplitudes")
+        with self._lock:
+            if self._samples and t <= self._samples[-1][0]:
+                raise ValueError("Timestamps must strictly increase")
+            if self._samples and a.shape != self._samples[-1][1].shape:
+                raise ValueError("The shape changed within the same history")
+            self._samples.append((t, a))
+        self.state_updated.emit(a.copy())
 
-        Args:
-            state: Quantum state array
-            timestamp: Time of state measurement
-        """
-        with QMutexLocker(self._mutex):
-            self.buffer.append(state.copy())
-            self.timestamps.append(timestamp)
-            # Emit signal with copy of state to prevent modification during signal handling
-            self.state_updated.emit(state.copy())
-
-    def get_state_at_time(self, target_time: float) -> Optional[np.ndarray]:
-        """
-        Get interpolated state at specified time in a thread-safe manner.
-
-        Args:
-            target_time: Target timestamp
-
-        Returns:
-            Interpolated quantum state or None if time out of range
-        """
-        with QMutexLocker(self._mutex):
-            if not self.timestamps:
+    def get_state_at_time(self, target_time):
+        """Return the nearest stored sample or None outside the retained interval."""
+        t = real(target_time, "target_time")
+        with self._lock:
+            if not self._samples or not self._samples[0][0] <= t <= self._samples[-1][0]:
                 return None
+            return min(self._samples, key=lambda pair: abs(pair[0] - t))[1].copy()
 
-            # Find nearest timestamps
-            times = np.array(self.timestamps)
-            idx = np.searchsorted(times, target_time)
-
-            if idx == 0:
-                return self.buffer[0]
-            if idx == len(times):
-                return self.buffer[-1]
-
-            # Interpolate between states
-            t0, t1 = times[idx - 1], times[idx]
-            s0, s1 = self.buffer[idx - 1], self.buffer[idx]
-
-            # Linear interpolation weight
-            w = (target_time - t0) / (t1 - t0)
-
-            return s0 * (1 - w) + s1 * w
-
-    def get_state_range(self, start_time: float, end_time: float) -> Tuple[List[np.ndarray], List[float]]:
-        """
-        Get states within specified time range in a thread-safe manner.
-
-        Args:
-            start_time: Start of time range
-            end_time: End of time range
-
-        Returns:
-            Tuple of (states, timestamps) within range
-        """
-        with QMutexLocker(self._mutex):
-            if not self.timestamps:
-                return [], []
-
-            times = np.array(self.timestamps)
-            mask = (times >= start_time) & (times <= end_time)
-
-            selected_states = [self.buffer[i] for i in np.where(mask)[0]]
-            selected_times = times[mask].tolist()
-
-            return selected_states, selected_times
+    def get_state_range(self, start_time, end_time):
+        start = real(start_time, "start_time")
+        end = real(end_time, "end_time")
+        if start > end:
+            raise ValueError("Time range is reversed")
+        with self._lock:
+            samples = [(t, a.copy()) for t, a in self._samples if start <= t <= end]
+        return [a for _, a in samples], [t for t, _ in samples]
 
     def clear(self):
-        """Clear the buffer in a thread-safe manner."""
-        with QMutexLocker(self._mutex):
-            self.buffer.clear()
-            self.timestamps.clear()
-            self.buffer_cleared.emit()
-            logger.info("Cleared quantum state buffer")
+        with self._lock:
+            self._samples.clear()
+        self.buffer_cleared.emit()

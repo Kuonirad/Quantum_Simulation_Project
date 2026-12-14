@@ -1,147 +1,65 @@
-name: Python Package using Conda
-
+name: Check simulation and web app
 on:
   push:
-    branches: [ "main", "feature/*" ]
+    branches: [feature/initial-setup, main]
   pull_request:
-    branches: [ "main", "feature/*" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  build-linux:
+  python:
     runs-on: ubuntu-latest
-    timeout-minutes: 30  # Set overall job timeout
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: "3.11"
+            extras: dev
+          - python: "3.12"
+            extras: dev,desktop,web,chemistry,circuits
     env:
-      CONDA_CHANNEL_PRIORITY: "strict"
-      CONDA_SOLVER: "classic"  # Using classic solver as approved
-      QT_QPA_PLATFORM: "offscreen"
-      LIBGL_ALWAYS_SOFTWARE: "1"
-
+      QT_QPA_PLATFORM: offscreen
+      OMP_NUM_THREADS: 1
+      OPENBLAS_NUM_THREADS: 1
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v4
-
-      - name: Configure System-level Conda Settings
-        shell: bash -l {0}
-        run: |
-          # Remove any existing conda configuration files that might override settings
-          sudo rm -f /etc/conda/.condarc /usr/local/etc/conda/.condarc || true
-
-          # Set system-wide conda configuration
-          conda config --system --set solver classic
-          conda config --system --set channel_priority strict
-          conda config --system --show solver
-
-      - name: Set up Conda Environment
-        uses: conda-incubator/setup-miniconda@v2
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
-          environment-file: environment.yml
-          auto-update-conda: true
-          activate-environment: quantum-sim
-          channel-priority: strict
-          channels: conda-forge,defaults
-          conda-solver: classic
-          # Explicitly set solver in environment variables
-          environment-variables: |
-            CONDA_SOLVER=classic
-
-      - name: Install System Dependencies
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install CPU PyTorch for the integration run
+        if: matrix.python == '3.12'
+        run: python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch>=2.4,<3'
+      - run: python -m pip install ".[${{ matrix.extras }}]"
+      - run: python -m pip check
+      - run: make lint
+      - run: python -m pytest --junitxml=report.xml
+      - name: Require all integrations in the full run
+        if: matrix.python == '3.12'
         run: |
-          # Dynamic package installation based on system type
-          if [ -x "$(command -v apt-get)" ]; then
-            echo "Installing dependencies on Debian-based system..."
-            sudo apt-get update -qq
-            sudo apt-get install -y libarchive-dev xvfb libgl1-mesa-dev libxkbcommon-x11-0 \
-              libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 \
-              libxcb-xinerama0 libxcb-xfixes0 libglu1-mesa-dev freeglut3-dev
-          elif [ -x "$(command -v yum)" ]; then
-            echo "Installing dependencies on RHEL-based system..."
-            sudo yum install -y libarchive-devel mesa-libGL-devel
-          else
-            echo "Unsupported package manager. Please adjust the workflow accordingly."
-            exit 1
-          fi
-
-      - name: Reset and Configure Conda Environment
-        shell: bash -l {0}
-        timeout-minutes: 10
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          if ET.parse("report.xml").findall(".//skipped"):
+              raise SystemExit("Integration tests skipped")
+          PY
+      - name: Smoke test installed CLI outside the checkout
+        working-directory: ${{ runner.temp }}
         run: |
-          echo "=== Starting conda configuration ==="
-          # Remove libmamba solver and related packages
-          conda remove -n base conda-libmamba-solver --force || true
-          conda clean --all --yes
+          quantum-sim --steps 10 --output spin
+          quantum-sim --model packet --steps 2 --blender --output packet
 
-          # Remove any existing solver configuration
-          conda config --remove-key solver || true
-          conda config --system --remove-key solver || true
-          conda config --env --remove-key solver || true
-
-          # Configure conda settings
-          conda config --set solver classic
-          conda config --set channel_priority strict
-          conda config --set remote_max_retries 5
-          conda config --set remote_connect_timeout_secs 30
-
-          # Verify configuration
-          echo "=== Conda Configuration ==="
-          conda info
-          conda config --show-sources
-          conda config --show solver
-          conda config --show channels
-
-          echo "=== Finished conda configuration ==="
-
-      - name: Verify Solver Before Dependencies
-        shell: bash -l {0}
-        run: |
-          echo "=== Verifying solver configuration ==="
-          current_solver=$(conda config --show solver | grep -oP '(?<=solver: )\w+' || echo "not set")
-          if [ "$current_solver" != "classic" ]; then
-            echo "Error: Solver is not set to classic (current: $current_solver)"
-            exit 1
-          fi
-          echo "Solver verified as classic"
-
-      - name: Install Python Dependencies
-        shell: bash -l {0}
-        run: |
-          conda env update --file environment.yml --name quantum-sim
-          conda list flake8
-
-      - name: Install and Verify Flake8
-        shell: bash -l {0}
-        run: |
-          # Install flake8 through conda using classic solver
-          conda install -n quantum-sim flake8 --solver=classic -y
-
-          # Verify flake8 installation
-          conda list flake8
-          which flake8
-
-      - name: Lint with flake8
-        shell: bash -l {0}
-        run: |
-          # Run strict linting checks
-          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
-
-          # Run additional style checks
-          flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
-
-          # Generate detailed lint report
-          flake8 . --format=pylint --output-file=./lint-report.txt || true
-
-      - name: Upload Lint Report
-        uses: actions/upload-artifact@v3
-        if: always()
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          name: lint-report
-          path: ./lint-report.txt
-          retention-days: 14
-
-      - name: Test with pytest
-        shell: bash -l {0}
-        env:
-          PYTHONPATH: ${{ github.workspace }}
-        run: |
-          # Run tests with xvfb for GUI components
-          xvfb-run -a pytest tests/test_quantum_visualization.py -v
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: make web
