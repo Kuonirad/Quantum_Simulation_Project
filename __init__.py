@@ -1,1 +1,0 @@
-# Quantum Drug Discovery Package

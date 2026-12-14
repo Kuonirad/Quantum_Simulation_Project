@@ -1,24 +1,41 @@
 [build-system]
-requires = ["setuptools>=42", "wheel"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "quantum_drug_discovery"
-version = "0.1.0"
-description = "Quantum drug discovery framework with enhanced error mitigation"
-authors = [
-    {name = "Devin AI"}
+name = "quantum-simulation-project"
+version = "0.2.0"
+description = "Numerical quantum dynamics and small-system simulation examples"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26,<3", "scipy>=1.11,<2"]
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.8,<4"]
+desktop = ["matplotlib>=3.8,<4", "PyQt5>=5.15.10,<6"]
+web = ["fastapi>=0.115,<1", "pydantic>=2.7,<3", "uvicorn>=0.30,<1"]
+circuits = ["qiskit>=2.2,<3", "qiskit-aer>=0.17,<0.19"]
+chemistry = [
+    "qiskit>=2.2,<3", "qiskit-algorithms>=0.4,<0.5",
+    "qiskit-nature>=0.8,<0.9", "pyscf>=2.6,<3",
 ]
-dependencies = [
-    "qiskit>=1.0.0",
-    "qiskit-aer>=0.16.0",
-    "numpy>=1.16.3",
-    "scipy>=1.0",
-    "pytest>=6.0.0",
-    "pytest-cov>=2.0.0"
-]
+ml = ["torch>=2.4,<3"]
+dev = ["pytest>=8,<10", "ruff==0.17.7", "build>=1.2,<2", "httpx>=0.27,<1"]
+
+[project.scripts]
+quantum-sim = "quantum_simulation.cli:main"
+quantum-gui = "quantum_simulation.gui:main"
+
+[tool.setuptools]
+packages = ["quantum_simulation"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-python_files = ["test_*.py"]
-addopts = "-v"
+addopts = "-ra --strict-markers --strict-config"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "B", "I"]

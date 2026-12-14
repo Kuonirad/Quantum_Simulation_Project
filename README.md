@@ -1,88 +1,83 @@
-# Walter Russell Principles Integration
+# Quantum Simulation Project
 
-## Overview
-This document details the integration of Walter Russell's metaphysical principles into the quantum simulation framework, specifically focusing on the Cosmic Duality Operator (ĉ) and Rhythmic Balanced Interchange Operator (V_RB(t)).
+Run a driven two-level system, propagate a three-dimensional wave packet or explore
+one-dimensional ground states. The core package needs Python 3.11 or newer, NumPy
+and SciPy. The desktop, browser, circuit and chemistry examples are optional.
 
-## Corrected Mathematical Framework
+## First run
 
-The mathematical framework has been corrected to be dimensionally consistent and physically sound.
+From the repository root, create and activate a virtual environment.
 
-### Enhanced Hamiltonian
-The core of the simulation is the `enhanced_hamiltonian`, which is now defined as:
-
-```math
-Ĥ_{enh}(t) = Ĉ Ĥ₀ Ĉ† + Ĥ_{RB}(t)
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+quantum-sim --steps 500 --dt 0.02 --output results/spin
+quantum-sim --model packet --steps 100 --dt 0.01 --output results/packet
 ```
 
-This formula describes a quantum system with a base Hamiltonian `Ĥ₀` that is "dressed" by a unitary transformation `Ĉ` and driven by a time-dependent term `Ĥ_{RB}(t)`.
-
-### Cosmic Duality Operator (Ĉ)
-This operator performs a unitary transformation (a rotation) on the Hamiltonian. It is defined as:
-```math
-Ĉ = exp(i χ Ĥ₀)
-```
-- `Ĥ₀` is the base system Hamiltonian.
-- `χ` is a tunable parameter. In this implementation, `χ` is treated as dimensionless, assuming the input Hamiltonian `Ĥ₀` has been scaled appropriately.
-
-### Rhythmic Balanced Interchange (RBI) Term (Ĥ_RB)
-This term represents a time-dependent external field driving the system. It is now correctly implemented as an operator-valued term, not a scalar. For a two-level system, it is defined as:
-```math
-Ĥ_{RB}(t) = α ħω sin(ωt) σ̂_x
-```
-- `α` is a dimensionless coupling strength.
-- `ħω` provides the energy scale for the driving field. In the code, we adopt the common convention of setting `ħ=1`.
-- `σ̂_x` is the Pauli-X matrix, `[[0, 1], [1, 0]]`, which is the operator that couples to the field.
-
-## Implementation Details
-
-### QHR Model (LSTM Predictor)
-The repository includes a `QHRModel` that uses an LSTM network to predict quantum state evolution.
-
-**Important Note:** As highlighted in a physical audit of this repository, the QHR model in its current form has significant limitations. It does not enforce physical constraints like unitarity or probability conservation by construction. To be a reliable tool, it would require a specialized training pipeline with loss functions that penalize non-physical predictions. This work has not yet been done.
-
-### Key Components
-
-1. **walter_russell_principles()**
-   - Implements both Cosmic Duality and RBI operators
-   - Provides enhanced Hamiltonian construction
-   - Includes visualization of energy level evolution
-
-2. **QHR Model**
-   - Neural network-based quantum state evolution prediction
-   - LSTM architecture for temporal dependencies
-   - Integrates with Russell principles for enhanced accuracy
-
-### Visualization System
-The enhanced visualization system provides:
-- Real-time quantum state evolution
-- Energy level splitting visualization
-- Blender-based 3D rendering of quantum states
-- Interactive probability density plots
-
-## Usage Examples
+On Windows PowerShell, activate with `.\.venv\Scripts\Activate.ps1`.
+The equivalent module command is `python -m quantum_simulation`.
+Each command writes settings to `parameters.json` and arrays to `simulation.npz`.
+Choose separate output directories to keep multiple runs.
 
 ```python
-# Create basic two-level system
-H0 = np.array([[1, 0], [0, -1]])
+import numpy as np
 
-# Apply Russell principles
-H_enhanced = enhanced_hamiltonian(H0, t=0.0, chi=0.1, omega=1.0, alpha=0.5)
-
-# Visualize results
-plot_energy_levels(H0, H_enhanced)
+with np.load("results/spin/simulation.npz", allow_pickle=False) as run:
+    print(run["times"][-1], run["probabilities"][-1])
+    print(np.max(np.abs(run["probabilities"].sum(axis=1) - 1)))
 ```
 
-## Testing
+The last number measures probability drift. Check convergence independently by halving
+the step size and doubling the number of steps to keep the same final time.
 
-The test suite is being updated to verify the physical correctness of the simulation. The following tests are being implemented:
-- **Unitarity of Ĉ:** Verifies that `Ĉ†Ĉ = Î`.
-- **Spectrum Invariance:** Verifies that the eigenvalues of `Ĥ₀` and `ĈĤ₀Ĉ†` are identical.
-- **Probability Conservation:** Verifies that the norm of an evolving state vector remains 1.
+## Choose an interface
 
-Further tests related to energy conservation and the accuracy of the QHR model are pending.
+| Install from the checkout | Run | Output |
+| --- | --- | --- |
+| `python -m pip install -e ".[plot]"` | `quantum-sim --plot --output results/plot` | PNG and PDF plots of computed values |
+| `python -m pip install -e ".[desktop]"` | `quantum-gui` | Two-level playback, drive controls and data export |
+| `python -m pip install -e ".[web]"` | `python -m uvicorn quantum_simulation.api:app` | Local ground-state API for the [React client](frontend/README.md) |
+| `python -m pip install -e ".[chemistry]"` | `python -m src.electronic_structure_solver` | Hydrogen molecule VQE total energy in hartree |
+| `python -m pip install -e ".[circuits]"` | [Circuit example](docs/README.md#measurement-and-noise) | Readout calibration and a linear zero-noise estimate |
 
-## References
+The optional `ml` extra provides an untrained PyTorch LSTM example. It has no trained
+weights, accuracy benchmark or role in numerical time evolution.
 
-1. Russell, W. (1926). *The Universal One*. University of Science and Philosophy.
-2. Nielsen, M. A., & Chuang, I. L. (2010). *Quantum Computation and Quantum Information*. Cambridge University Press.
-3. Haroche, S., & Raimond, J.-M. (2006). *Exploring the Quantum: Atoms, Cavities, and Photons*. Oxford University Press.
+## Models and limits
+
+The two-level model evolves a normalized state under a Hermitian Hamiltonian and a
+sinusoidal X drive. Its historical Russell-inspired operator names are retained in the
+[mathematical notes](docs/russell_principles.md). The wave packet uses a separate
+harmonic-trap solver. The web example assumes noninteracting bosons in one orbital.
+
+These are numerical models. The repository supplies no laboratory measurements
+establishing an effect of consciousness, improved coherence or a new physical law.
+See the [methods and validation guide](docs/README.md) for assumptions, analytical
+checks, Blender export and migration notes.
+
+## Development
+
+```bash
+python -m pip install -e ".[dev]"
+make check
+```
+
+This runs linting, formatting checks and tests. Optional modules report skips when
+their dependencies are absent. For all integrations on Linux, install the requirements
+and a CPU build of PyTorch before running the checks.
+
+```bash
+python -m pip install -r requirements.txt
+python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.4,<3"
+make check
+make web
+make build
+```
+
+The web check uses Node.js 24 and npm. A local Conda environment can also be
+created with `conda env create -f environment.yml`. That environment follows
+`requirements.txt` and leaves the ML example optional.
+
+[MIT license](LICENSE) · [Security reports](SECURITY.md)

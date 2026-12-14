@@ -1,17 +1,7 @@
-name: qiskit-env
-channels:
-  - conda-forge
+name: quantum-sim
+channels: [conda-forge]
 dependencies:
-  - python=3.10
+  - python=3.12
   - pip
-  - pytest
-  # Core scientific packages
-  - numpy
-  - scipy
-  - h5py
-  - matplotlib
-  # Qiskit ecosystem for quantum chemistry
-  - qiskit-nature
-  - qiskit-aer
-  - qiskit-algorithms
-  - pyscf
+  - pip:
+      - -r requirements.txt
