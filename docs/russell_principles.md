@@ -1,77 +1,36 @@
-# Walter Russell Principles Integration
+# What the Russell-inspired operators compute
 
-## Overview
-This document details the integration of Walter Russell's metaphysical principles into the quantum simulation framework, specifically focusing on the Cosmic Duality Operator (ĉ) and Rhythmic Balanced Interchange Operator (V_RB(t)).
+The original names record the motivation for the model. Its dynamics follow the
+ordinary Schrödinger equation in units with ℏ = 1.
 
-## Mathematical Framework
-
-### Cosmic Duality Operator
-The Cosmic Duality Operator is implemented as:
+For Hermitian H₀ and real χ, the function `cosmic_duality_operator` returns
 
 ```math
-ĉ = exp(i χ Ĥ)
+C = \exp(i\chi H_0).
 ```
 
-where:
-- χ is the coupling strength parameter
-- Ĥ is the system Hamiltonian
-
-### Rhythmic Balanced Interchange Operator
-The RBI operator is defined as:
+χ has inverse-energy units so the exponent is dimensionless. Each power of H₀
+commutes with H₀, hence the exponential does too. Unitarity then gives
 
 ```math
-V_RB(t) = α ℏω sin(ωt)
+C H_0 C^\dagger = H_0 C C^\dagger = H_0.
 ```
 
-where:
-- α is the coupling strength
-- ω is the oscillation frequency
-- t is time
+The identity holds for the entire matrix. It rules out any observable dependence
+on χ in this construction. The legacy `enhanced_hamiltonian` accepts χ for
+compatibility and evaluates the simplified expression directly.
 
-## Implementation Details
-
-### Key Components
-
-1. **walter_russell_principles()**
-   - Implements both Cosmic Duality and RBI operators
-   - Provides enhanced Hamiltonian construction
-   - Includes visualization of energy level evolution
-
-2. **QHR Model**
-   - Neural network-based quantum state evolution prediction
-   - LSTM architecture for temporal dependencies
-   - Integrates with Russell principles for enhanced accuracy
-
-### Visualization System
-The enhanced visualization system provides:
-- Real-time quantum state evolution
-- Energy level splitting visualization
-- Blender-based 3D rendering of quantum states
-- Interactive probability density plots
-
-## Usage Examples
-
-```python
-# Create basic two-level system
-H0 = np.array([[1, 0], [0, -1]])
-
-# Apply Russell principles
-H_enhanced = enhanced_hamiltonian(H0, t=0.0, chi=0.1, omega=1.0, alpha=0.5)
-
-# Visualize results
-plot_energy_levels(H0, H_enhanced)
+```math
+H(t) = H_0 + \alpha\omega\sin(\omega t)
+\begin{pmatrix}0&1\\1&0\end{pmatrix}.
 ```
 
-## Testing
+The second term is `rbi_operator`, a prescribed transverse drive. Its coupling α
+is dimensionless. With H₀ = diag(1, −1), the levels are
+±√(1 + [αω sin(ωt)]²). A scalar times the identity would shift both equally
+and leave the energy gap unchanged.
 
-The implementation includes comprehensive tests:
-- Unitary properties of Cosmic Duality Operator
-- Periodicity of RBI Operator
-- Hermiticity of enhanced Hamiltonian
-- QHR model functionality
-
-## References
-
-1. Russell, W. (1926). *The Universal One*. University of Science and Philosophy.
-2. Nielsen, M. A., & Chuang, I. L. (2010). *Quantum Computation and Quantum Information*. Cambridge University Press.
-3. Haroche, S., & Raimond, J.-M. (2006). *Exploring the Quantum: Atoms, Cavities, and Photons*. Oxford University Press.
+For a check, set H₀ = 0 and begin in |0⟩. The Hamiltonian then commutes with itself
+at different times. Integrating the drive gives θ(t) = α[1 − cos(ωt)].
+The exact amplitudes are (cos θ, −i sin θ). The [numerical test](../tests/test_quantum_simulation.py)
+compares both complex amplitudes and the convergence rate against that result.

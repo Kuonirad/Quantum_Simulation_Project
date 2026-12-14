@@ -1,5 +1,7 @@
 # Quantum Simulation Project Stakeholders
 
+> Historical planning draft. Roles, schedules, services and integrations below were proposed. The [project guide](../../README.md) describes what runs today.
+
 ## Primary Stakeholders
 
 1. Project Sponsor
@@ -56,5 +58,3 @@
 
 8. Potential Partners
    - Other quantum research institutions or technology companies that may collaborate or integrate with the project
-
-This stakeholder list will be reviewed and updated as the project progresses to ensure all relevant parties are considered throughout the integration process.

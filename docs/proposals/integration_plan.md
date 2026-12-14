@@ -1,5 +1,7 @@
 # Quantum Simulation Integration Plan
 
+> Historical planning draft. Roles, schedules, services and integrations below were proposed. The [project guide](../../README.md) describes what runs today.
+
 ## 1. Architecture
 - Create a separate web application for the quantum simulation
 - Use a microservices architecture to allow for scalability and independent deployment
@@ -70,5 +72,3 @@
 - Implement data backup and recovery procedures
 - Design a data retention policy in compliance with relevant regulations
 - Provide data export functionality for users
-
-This plan ensures a robust, scalable, and user-friendly integration of the quantum simulation app with quantumcraft.app, applying creative solutions while maintaining logical consistency and intellectual rigor.

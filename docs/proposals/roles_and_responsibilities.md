@@ -1,5 +1,7 @@
 # Roles and Responsibilities for Quantum Simulation Project
 
+> Historical planning draft. Roles, schedules, services and integrations below were proposed. The [project guide](../../README.md) describes what runs today.
+
 ## Roles Definition
 
 - **Project Sponsor**
@@ -75,5 +77,3 @@ R - Responsible, A - Accountable, C - Consulted, I - Informed
 | Documentation             | I               | C             | R               | I                 | I                | I                            | I              | I         | I               | I                      | R               | C               | I             |
 | User Training             | I               | C             | R               | I                 | I                | I                            | I              | I         | I               | I                      | R               | C               | I             |
 | VR Integration            | I               | C             | R               | C                 | I                | I                            | C              | I         | I               | I                      | I               | I               | R             |
-
-This RACI matrix ensures clear responsibility assignment and communication channels for the Quantum Simulation Project integration.

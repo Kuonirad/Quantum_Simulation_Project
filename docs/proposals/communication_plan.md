@@ -1,5 +1,7 @@
 # Communication Plan for Quantum Simulation Project
 
+> Historical planning draft. Roles, schedules, services and integrations below were proposed. The [project guide](../../README.md) describes what runs today.
+
 ## Regular Meetings
 
 1. Weekly Team Standup
@@ -83,5 +85,3 @@
 
 - This communication plan will be reviewed quarterly to ensure its effectiveness.
 - Updates will be made as necessary to adapt to project changes and team feedback.
-
-This communication plan ensures that all team members and stakeholders are kept informed and engaged throughout the Quantum Simulation Project integration process. Regular meetings, effective use of collaboration tools, and a clear reporting structure will facilitate smooth communication and project progress.
