@@ -21,7 +21,7 @@ chemistry = [
     "qiskit-nature>=0.8,<0.9", "pyscf>=2.6,<3",
 ]
 ml = ["torch>=2.4,<3"]
-dev = ["pytest>=8,<10", "ruff==0.17.7", "build>=1.2,<2", "httpx>=0.27,<1"]
+dev = ["pytest>=8,<10", "ruff==0.17.8", "build>=1.2,<2", "httpx>=0.27,<1"]
 
 [project.scripts]
 quantum-sim = "quantum_simulation.cli:main"
